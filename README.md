@@ -6,18 +6,30 @@ A two-phase Christmas icebreaker that works on phones, tablets and laptops, in E
 
 **Phase 2: Holiday quiz.** Players answer 5 multiple-choice questions, then one open question. Their open answers appear as bubbles on the host screen.
 
+**Final score = game points + (points per correct quiz answer × correct answers).** The default is 10 points per answer, so the quiz adds up to 50 points. You can change this on the admin page.
+
 ## How a player goes through it
 1. Type a name, then press **Play**.
 2. **Practice:** up to 3 practice rounds, which are not saved. The player can start the real game at any time.
 3. **Real game:** one scored round. The score goes to the leaderboard. You can change the number of scored rounds in `config.js` (`realTries`).
 4. **Next: Holiday quiz:** 5 questions. The right answer shows straight away.
 5. **Open question:** "What will you unlock in 2027?" The player types up to 60 characters and presses **Send to the big screen**.
-6. **Thank-you screen:** shows the quiz result (for example 4 of 5). From there: **Leaderboard** or **Next player**.
+6. **Final screen:** shows the final score (game + quiz), the player's live rank and a **Leaderboard** button.
 
 No host approval is needed. Each player moves on by themselves.
 
+**One game per phone (default):** there is no "Next player" button. If a player reopens the link, they see their final result again. If they closed it mid-way, they continue from the quiz. Turn this off on the admin page for booth mode (one tablet, many players).
+
+## Admin page: `…/?admin`
+- **Sign in with Google** (mahmoudmosstafaa@gmail.com). Only this account can save settings or delete data.
+- **Live numbers:** players today, quiz answers, top score.
+- **Game settings for all phones:** practice rounds, points per correct answer, Santa's gift threshold, quiz on/off, one game per phone. Phones pick up changes within seconds.
+- **TV screens:** leaderboard and answers wall.
+- **Download results (CSV):** final score, game points, quiz points, quiz result and 2027 answer for each player.
+- **Clear test data:** deletes every score and answer online and on that device, and lets test phones play again.
+
 ## Host screens (for the TV)
-Open them from Event setup, at the bottom of the start screen, or add one of these to the game's address in a second window:
+Open them from the admin page, or add one of these to the game's address in a second window:
 - `?host=board`: **Final results.** A podium for the top 3, then every participant, scrolling slowly.
 - `?host=wall`: **Answers wall.** A live counter shows how many players have answered (for example 18 of 20). When everyone is done, press **Reveal answers**.
   - Same answers are grouped, including different capital letters, punctuation, small typos, and Arabic with or without "ال".
@@ -53,11 +65,10 @@ Open a second Chrome window on the TV with the same file plus `?host=wall` or `?
 5. Go to **Firestore → Rules**, paste the contents of `firestore.rules`, and press **Publish**.
 6. Host the game, either on GitHub Pages (Option B) or with the Firebase CLI: `npm i -g firebase-tools` → `firebase login` → `firebase use --add` → `firebase deploy`.
 
-When it works, Event setup on the start screen shows **"Leaderboard: shared online"**.
+When it works, the admin page shows **"Leaderboard: shared online"**.
 
 ## During the event
-- **Practice rounds:** Event setup → "Practice rounds before the real game" (0 to 3).
-- **Prize:** Event setup → "Santa's gift: gifts needed to win" (default 10, 0 = off).
+- **Settings:** all on the admin page (`?admin`).
 - **Download scores (CSV):** lists the best score, the quiz result and the 2027 answer for each player.
 - **Same name = same player.** Ask guests with common names to add a surname.
-- **After testing:** press **Clear this device's scores**. This also clears the quiz answers. To clear online data, go to the Firebase console → Firestore → `scores` and `answers`.
+- **After testing:** admin page → **Clear test data**.

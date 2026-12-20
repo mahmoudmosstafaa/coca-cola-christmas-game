@@ -1,29 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Only the admin Google account can change settings or delete results (admin page: ?admin).
+    // The live rules in the Firebase console contain the real admin email.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ADMIN_EMAIL@gmail.com'];
+    }
     match /scores/{id} {
-      // anyone can read the leaderboard
       allow read: if true;
-      // players can only add a new, well-formed score; nobody can edit or delete from the game
       allow create: if request.resource.data.keys().hasOnly(['n','s','f','p','id','d','ts'])
         && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
         && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5000
         && request.resource.data.f is int && request.resource.data.f >= 0 && request.resource.data.f <= 500
         && request.resource.data.p is int && request.resource.data.p >= 0 && request.resource.data.p <= 500
         && request.resource.data.id == id;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
     match /answers/{id} {
-      // the answers wall reads everything
       allow read: if true;
-      // one well-formed quiz entry per write; no edits or deletes from the game
       allow create: if request.resource.data.keys().hasOnly(['n','q','c','w','id','d','ts'])
         && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
         && request.resource.data.q is list && request.resource.data.q.size() == 5
         && request.resource.data.c is int && request.resource.data.c >= 0 && request.resource.data.c <= 5
         && request.resource.data.w is string && request.resource.data.w.size() >= 2 && request.resource.data.w.size() <= 60
         && request.resource.data.id == id;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /meta/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
