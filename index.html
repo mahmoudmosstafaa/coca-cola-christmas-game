@@ -2786,7 +2786,7 @@ const ANS={local:store.get('hs_answers',[]),remote:null,col:null,
     if(this.col){e.pending=true;const clean={n:e.n,q:e.q,c:e.c,w:e.w,id:e.id,d:e.d,ts:e.ts};this.col.doc(e.id).set(clean).then(()=>{e.pending=false;store.set('hs_answers',ANS.local)}).catch(()=>{})}
     store.set('hs_answers',this.local);renderWall();renderBoards()},
   clearLocal(){this.local=[];store.set('hs_answers',[])}};
-function dbStatus(){const el=$('dbStatus');el.textContent=DB.mode==='firebase'?t('dbOn'):DB.err?t('dbErr'):t('dbOff');el.classList.toggle('on',DB.mode==='firebase')}
+function dbStatus(){const el=$('dbStatus');el.textContent=DB.mode==='firebase'?t('dbOn'):DB.err?t('dbErr'):t('dbOff');el.classList.toggle('on',DB.mode==='firebase');if(typeof adminOpen!=='undefined'&&adminOpen){authUI();authReady()}}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function connectFirebase(){if(!CFG.firebase||!CFG.firebase.projectId)return;
   try{if(!window.firebase){const v='10.12.2';await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`)}
