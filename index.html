@@ -3169,7 +3169,7 @@ function welcome(){const n=$('pname').value.trim(),el=$('welcome');if(!n){el.hid
 addEventListener('storage',e=>{if(e.key==='hs_scores'){DB.local=store.get('hs_scores',[]);renderBoards()}if(e.key==='hs_answers'){ANS.local=store.get('hs_answers',[]);renderWall();renderBoards()}if(e.key==='hs_set'){SET=clampSet(Object.assign({},SET_DEF,store.get('hs_set',{})));fillAdmin();renderBoards()}});
 let toastT=null;function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1800)}
 function showQR(){const box=$('qrBox');if(!/^https?:/.test(location.protocol)||!window.qrcode){box.hidden=true;return}
-  try{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});box.hidden=false}catch(e){box.hidden=true}}
+  try{const q=qrcode(0,'M');q.addData(location.origin+location.pathname.replace(/index\.html$/,''));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});box.hidden=false}catch(e){box.hidden=true}}
 
 /* ---------- effects ---------- */
 const CCOL=['#ffffff','#FFD98A','#F40009','#2f9e58','#ffffff'].map(c=>new THREE.Color(c));
