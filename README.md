@@ -6,15 +6,16 @@ A two-phase Christmas icebreaker that works on phones, tablets and laptops, in E
 
 **Phase 2: Holiday quiz.** Players answer 5 multiple-choice questions, then one open question. Their open answers appear as bubbles on the host screen.
 
-**Final score = game points + (points per correct quiz answer × correct answers).** The default is 10 points per answer, so the quiz adds up to 50 points. You can change this on the admin page.
+**Final score = game points + quiz points.** Quiz points = 10 for each right answer + a speed bonus of up to 5 for answering fast (20 seconds per question). The quiz is worth up to 75 points. You can change the points and turn the speed bonus off on the admin page.
 
 ## How a player goes through it
-1. Type a name, then press **Play**.
-2. **Practice:** up to 3 practice rounds, which are not saved. The player can start the real game at any time.
-3. **Real game:** one scored round. The score goes to the leaderboard. You can change the number of scored rounds in `config.js` (`realTries`).
-4. **Next: Holiday quiz:** 5 questions. The right answer shows straight away.
-5. **Open question:** "What will you unlock in 2027?" The player types up to 60 characters and presses **Send to the big screen**.
-6. **Final screen:** shows the final score (game + quiz), the player's live rank and a **Leaderboard** button.
+1. **Splash screen:** Coca-Cola CPS logo, Santa and **Tap to start**. Jingle Bells starts playing (🎵 button to mute it, ♪ for sound effects).
+2. **Start screen:** name, **Play**, and a short "How it works" with the scoring.
+3. **Practice:** up to 3 practice rounds, which are not saved. The player can start the real game at any time.
+4. **Real game:** one scored round. The score goes to the leaderboard. You can change the number of scored rounds in `config.js` (`realTries`).
+5. **Holiday quiz:** an intro card, then 5 questions with a 20-second timer each. The right answer shows straight away, with the points and speed bonus earned.
+6. **Open question:** "What will you unlock in 2027?" The player types up to 60 characters and presses **Send to the big screen**.
+7. **Final screen:** final score (game + quiz), the ✓/✕ for each question, the player's live rank and a **Leaderboard** button.
 
 No host approval is needed. Each player moves on by themselves.
 
@@ -72,3 +73,6 @@ When it works, the admin page shows **"Leaderboard: shared online"**.
 - **Download scores (CSV):** lists the best score, the quiz result and the 2027 answer for each player.
 - **Same name = same player.** Ask guests with common names to add a surname.
 - **After testing:** admin page → **Clear test data**.
+
+## Saving Firebase reads
+Guests' phones only download the leaderboard while a results screen is open (end of the game, final screen, leaderboard). TV screens and the admin page stay live all the time. A 135-guest event stays well inside Firebase's free daily limit.
