@@ -2863,7 +2863,10 @@ function dbStatus(){const el=$('dbStatus');el.textContent=DB.mode==='firebase'?t
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 /* phones only download scores while a results screen is open (saves Firebase reads); TV and admin screens stay live */
 let FB_READY=false,LIVE_WANT=false,unsubS=null,unsubA=null;
-function live(on){LIVE_WANT=on;if(!FB_READY)return;
+let liveT=0;function liveStop(){clearTimeout(liveT);if(unsubS){try{unsubS();unsubA&&unsubA()}catch(e){}unsubS=unsubA=null}}
+/* phones: listen live for 45 s after a results screen opens, then stop (stays within the free plan's 50k reads/day); hosts stay live */
+document.addEventListener('visibilitychange',()=>{if(IS_HOST)return;if(document.hidden)liveStop();else if(LIVE_WANT)live(true)});
+function live(on){LIVE_WANT=on;if(!FB_READY)return;if(on&&!IS_HOST){clearTimeout(liveT);liveT=setTimeout(liveStop,45000)}
   if(on&&!unsubS){unsubS=DB.col.orderBy('s','desc').limit(1000).onSnapshot(snap=>{DB.remote=snap.docs.map(d=>d.data());DB.mode='firebase';DB.err=false;dbStatus();renderBoards()},()=>{DB.err=true;dbStatus()});
     unsubA=ANS.col.orderBy('ts','desc').limit(3000).onSnapshot(snap=>{ANS.remote=snap.docs.map(d=>d.data());renderWall();renderBoards()},()=>{})}
   else if(!on&&unsubS){try{unsubS();unsubA&&unsubA()}catch(e){}unsubS=unsubA=null}}
