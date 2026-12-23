@@ -235,6 +235,11 @@ details label{display:block;margin:12px 0 4px;font-weight:800}
 .qintro{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;text-align:start}
 .qintro li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 .review{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.review span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--sans);color:#fff;background:var(--green)}.review span.no{background:var(--red)}
+/* short screens (small phones, landscape): keep the main buttons in view */
+@media (max-height:700px){.card{margin:12px 0}.head{padding:14px 14px 4px}.head .logo{width:min(160px,50%)}.body{padding:14px 16px 16px}
+  #qdone .title{font-size:28px!important;line-height:1.05}.final{padding:8px 10px;margin:4px 0 8px}.final .big{font-size:52px}#qdone img[data-a=santaPacks]{display:none!important}#qdone .lead{font-size:13px;margin:6px 0}
+  .review span{width:26px;height:26px}}
+@media (max-height:480px){.head{display:none}.card{margin:6px 0}.title{font-size:30px!important;margin:0 0 6px}#menu .card{width:min(520px,100%)}}
 #bigscreen{background:radial-gradient(circle at 50% -10%,#3b4796,#141a4a 55%,#070b26)}
 #bigscreen .wrap{display:flex;gap:24px;align-items:center;justify-content:center;width:min(1200px,100%)}
 #bigscreen .card{width:min(760px,100%)}
@@ -3260,7 +3265,9 @@ async function clearAll(){$('btnResetYes').disabled=true;amsg('resetMsg','Deleti
   finally{$('btnResetYes').disabled=false}}
 
 /* ---------- host answers wall: same answers grouped, bigger and gold when repeated ---------- */
-let wallOpen=false,revealed=false,wallView='wish',wallT=null,wallPg=0,wallRot=null;
+let wallOpen=false,revealed=false,wallView='wish',wallT=null,wallPg=0,wallRot=null,wallPages=1,wallPageAt=0;
+/* page turner: once a second, move to the next page of answers every 9 s */
+setInterval(()=>{if(!wallOpen||!revealed||wallView!=='wish'||wallPages<2)return;if(Date.now()-wallPageAt<9000)return;wallPg++;wallPageAt=Date.now();$('field').querySelectorAll('.bub:not(.hot)').forEach(b=>b.remove());drawWall()},1000);
 function normA(s){let x=String(s).normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
   .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
   x=x.split(' ').filter((w,i,a)=>!(a.length>1&&/^(a|an|the|my|to|i|will|unlock|more)$/.test(w))).map(w=>w.length>4&&w.startsWith('ال')?w.slice(2):w).join(' ');
@@ -3270,7 +3277,7 @@ function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=a.length,n=b
 /* same answer with one small typo in one longer word (Promotoin = Promotion, Frnech = French) */
 function typo(a,b){const A=a.split(' '),B=b.split(' ');if(A.length!==B.length)return false;let diff=0;for(let i=0;i<A.length;i++){if(A[i]===B[i])continue;if(++diff>1||Math.min(A[i].length,B[i].length)<6||A[i][0]!==B[i][0]||lev(A[i],B[i])>1)return false}return diff===1}
 function groupA(list){const g=[];
-  for(const e of list){const k=normA(e.w);if(!k)continue;let m=g.find(x=>x.k===k)||g.find(x=>{return typo(x.k,k)});
+  for(const e of list){const k=normA(e.w)||String(e.w).trim().replace(/\s+/g,'');if(!k)continue;let m=g.find(x=>x.k===k)||g.find(x=>{return typo(x.k,k)});
     if(!m){m={k,n:0,v:new Map()};g.push(m)}m.n++;const v=e.w.trim();m.v.set(v,(m.v.get(v)||0)+1)}
   for(const m of g)m.label=[...m.v.entries()].sort((a,b)=>b[1]-a[1])[0][0];
   return g.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label))}
@@ -3291,14 +3298,14 @@ function drawWall(){const list=todayAns(),pl=ranked('today').length;$('wQ').text
   const f=$('field');
   if(wallView==='quiz'){f.innerHTML='<div class="qres">'+QZ.filter(q=>!q.open).map((q,k)=>{const n=list.filter(e=>Array.isArray(e.q)&&e.q[k]!=null).length,c=list.filter(e=>Array.isArray(e.q)&&qPick(e.q[k])===q.a).length,pc=n?Math.round(c/n*100):0;
     return `<div><span>${q.i} ${esc(L(q.o[q.a]))}</span><span class="bar"><u style="width:${pc}%"></u></span><b>${pc}%</b></div>`}).join('')+'</div>';return}
-  if(!revealed||!list.length){$('wPage').textContent='';clearTimeout(wallRot);wallRot=null;f.innerHTML=`<div class="wait"><div class="caps">🔴 🔴 🔴</div><b>${list.length}</b><span>${esc(list.length?t('waitA'):t('noA'))}</span></div>`;return}
+  if(!revealed||!list.length){$('wPage').textContent='';clearTimeout(wallRot);wallRot=null;wallPages=1;wallPageAt=0;wallPg=0;f.innerHTML=`<div class="wait"><div class="caps">🔴 🔴 🔴</div><b>${list.length}</b><span>${esc(list.length?t('waitA'):t('noA'))}</span></div>`;return}
   const all=groupA(list),W=f.clientWidth,H=f.clientHeight;f.querySelector('.wait,.qres')?.remove();
   /* repeated answers always stay; if single answers don't all fit, show them in pages that rotate */
-  const hot=all.filter(g=>g.n>1),single=all.filter(g=>g.n<2);let gs=all,pos=layout(all,W,H);$('wPage').textContent='';
+  const hot=all.filter(g=>g.n>1),single=all.filter(g=>g.n<2);let gs=all,pos=layout(all,W,H);$('wPage').textContent='';if(pos)wallPages=1;
   if(!pos){let lo=0,hi=single.length,best=null;while(lo<hi){const mid=(lo+hi+1)>>1,p=layout(hot.concat(single.slice(0,mid)),W,H);if(p){lo=mid;best=p}else hi=mid-1}
     const per=Math.max(1,lo),pages=Math.ceil(single.length/per);wallPg%=pages;gs=hot.concat(single.slice(wallPg*per,wallPg*per+per));pos=layout(gs,W,H)||best;
     if(!pos){gs=hot.concat(single.slice(0,lo));pos=best}
-    if(pages>1){$('wPage').textContent=`Showing ${gs.length} of ${all.length} different answers · page ${wallPg+1} of ${pages}`;if(!wallRot)wallRot=setTimeout(()=>{wallRot=null;wallPg++;$('field').querySelectorAll('.bub:not(.hot)').forEach(b=>b.remove());drawWall()},9000)}}
+    wallPages=pages;if(!wallPageAt)wallPageAt=Date.now();if(pages>1){$('wPage').textContent=`Showing ${gs.length} of ${all.length} different answers · page ${wallPg+1} of ${pages}`}}
   if(!pos)pos=[];const top=gs[0]&&gs[0].n>1?gs[0].k:null;
   const keep=new Set();gs.forEach((g,i)=>{const p=pos[i];if(!p)return;const id='b_'+encodeURIComponent(g.k);keep.add(id);let el=f.querySelector(`[data-id="${CSS.escape(id)}"]`);
     if(!el){el=document.createElement('div');el.dataset.id=id;el.style.animationDelay=Math.round((gs.length-i)*Math.min(70,1800/gs.length))+'ms';f.appendChild(el)}
